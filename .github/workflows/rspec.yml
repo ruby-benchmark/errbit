@@ -1,0 +1,58 @@
+name: RSpec
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch: {}
+  schedule:
+    - cron: "0 21 * * 6"
+
+permissions:
+  contents: read
+
+env:
+  CI: "true"
+  SE_AVOID_STATS: "true"
+
+jobs:
+  rspec:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby: ["4.0.2"]
+        mongodb-version: ["7.0", "8.0", "8.2"]
+
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@fe104658747b27e96e4f7e80cd0a94068e53901d # v2.16.1
+        with:
+          disable-sudo: true
+          egress-policy: audit
+
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@e65c17d16e57e481586a6a5a0282698790062f92 # v1.300.0
+        with:
+          ruby-version: ${{ matrix.ruby }}
+          rubygems: "latest"
+          bundler: "latest"
+          bundler-cache: true
+
+      - name: Start MongoDB
+        uses: supercharge/mongodb-github-action@315db7fe45ac2880b7758f1933e6e5d59afd5e94 # 1.12.1
+        with:
+          mongodb-version: ${{ matrix.mongodb-version }}
+
+      - run: bundle exec bootsnap precompile --gemfile
+      - run: bundle exec bootsnap precompile app/ lib/ config/ Rakefile
+      - run: bundle exec rails zeitwerk:check
+      - run: bundle exec rails assets:precompile
+      - run: bundle exec rails errbit:bootstrap
+      - run: bundle exec rspec
