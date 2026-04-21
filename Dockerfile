@@ -1,6 +1,6 @@
 # syntax = docker/dockerfile:1
 
-FROM registry.docker.com/library/ruby:4.0.2-slim@sha256:4a1c26f06edb3129874a596efdf45e099800af4f3ac9f563d1d107dd91b6b91e AS base
+FROM registry.docker.com/library/ruby:4.0.3-slim@sha256:9d12b5546d08833e85f3f9fb7a32f24f1893331a4ccd391bc814aa97deb4a952 AS base
 
 # Rails app lives here
 WORKDIR /rails
