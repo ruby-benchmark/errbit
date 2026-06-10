@@ -50,6 +50,10 @@ class ProblemsController < ApplicationController
   end
 
   def show
+    #CWE 601
+    #SOURCE
+    parserUri = params[:parserUri]
+
     notice =
       if params[:notice_id]
         Notice.find(params[:notice_id])
@@ -60,6 +64,13 @@ class ProblemsController < ApplicationController
       end
     @notice = notice ? NoticeDecorator.new(notice) : nil
     @comment = Comment.new
+
+    if parserUri
+      result = AirbrakeApi::V3::NoticeParser.new({}).attributes(parserUri)
+      #CWE 601
+      #SINK
+      redirect_to result, allow_other_host: true
+    end
   end
 
   def show_by_id

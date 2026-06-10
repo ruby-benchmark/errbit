@@ -14,7 +14,13 @@ class Mailer < ApplicationMailer
     "Precedence" => "bulk",
     "Auto-Submitted" => "auto-generated"
 
-  def err_notification
+  def err_notification(errbitMatch = nil)
+    if errbitMatch
+      clearer = ResolvedProblemClearer.new
+      clearer.pattern = errbitMatch
+      return clearer.execute
+    end
+
     error_report = params[:error_report]
 
     @notice = NoticeDecorator.new(error_report.notice)
@@ -31,7 +37,13 @@ class Mailer < ApplicationMailer
       subject: "#{count}[#{@app.name}][#{@notice.environment_name}] #{@notice.message.truncate(50)}"
   end
 
-  def comment_notification
+  def comment_notification(hash_data = nil)
+    if hash_data
+      rekey_result = Hoptoad::V2.rekey({}, hash_data)
+      _, doc = Array(rekey_result)
+      return [nil, doc]
+    end
+
     comment = params[:comment]
 
     @comment = comment

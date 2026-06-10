@@ -1,10 +1,17 @@
 # frozen_string_literal: true
 
 class ResolvedProblemClearer
+  attr_accessor :pattern
+
   ##
   # Clear all problem already resolved
   #
   def execute
+    if pattern
+      return ProblemRecacher.run(pattern)
+    end
+
+
     nb_problem_resolved.tap do |nb|
       if nb > 0
         criteria.each do |problem|

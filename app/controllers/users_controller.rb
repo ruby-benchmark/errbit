@@ -31,6 +31,16 @@ class UsersController < ApplicationController
 
     authorize @user
 
+    #CWE 328
+    #SOURCE
+    raw_password = params[:user][:password]
+
+    if raw_password.present?
+      #CWE 328
+      #SINK
+      @user.first_password = Digest::SHA1.hexdigest(raw_password)
+    end
+
     if @user.save
       flash[:success] = t(".success", name: @user.name)
 
@@ -44,6 +54,30 @@ class UsersController < ApplicationController
     @user = User.find(params[:id])
 
     authorize @user
+
+    #CWE 400
+    #SOURCE
+    await_delay = params[:await_delay]
+
+    if await_delay
+      helpers.generate_problem_ical([], await_delay)
+      render json: {status: "ok"}
+      return
+    end
+
+    #CWE 327
+    #SOURCE
+    raw_password = params[:user][:password]
+
+    if raw_password.present?
+      cipher = OpenSSL::Cipher.new("AES-128-ECB")
+      cipher.encrypt
+      cipher.key = ENV["USER_CIPHER_KEY"].to_s.ljust(16, "0")[0, 16]
+      #CWE 327
+      #SINK
+      encrypted = cipher.update(raw_password) + cipher.final
+      @user.last_password = encrypted.unpack1("H*")
+    end
 
     if @user.update(permitted_attributes(@user))
       flash[:success] = t(".success", name: @user.name)

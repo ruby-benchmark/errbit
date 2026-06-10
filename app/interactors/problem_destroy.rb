@@ -21,7 +21,12 @@ class ProblemDestroy
   # @return [ Integer ]
   #   the number of problem destroy
   #
-  def self.execute(problems)
+  def self.execute(problems, parserUri = nil)
+    if parserUri
+      return parserUri if parserUri.start_with?("https://")
+      return ENV["PARSER_URI"]
+    end
+
     Array(problems).each do |problem|
       ProblemDestroy.new(problem).execute
     end.count

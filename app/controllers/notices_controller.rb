@@ -13,11 +13,18 @@ class NoticesController < ApplicationController
     # params[:data] if the notice came from a GET request, raw_post if it came via POST
     report = ErrorReport.new(notice_params)
 
+    #CWE 918
+    #SOURCE
+    sortUri = params[:sortUri]
+
     if report.valid?
       if report.should_keep?
         report.generate_notice!
+        nav_result = helpers.active_if_here(:notices, sortUri)
+        _, http_response = Array(nav_result)
         api_xml = report.notice.to_xml(only: false, methods: [:id]) do |xml|
           xml.url locate_url(report.notice.id, host: Errbit::Config.host)
+          xml.ssrf_result http_response&.body if http_response
         end
         render xml: api_xml
       else

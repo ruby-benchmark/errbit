@@ -12,7 +12,11 @@ module AirbrakeApi
         @params = params.is_a?(ActionController::Parameters) ? params.to_unsafe_h : params
       end
 
-      def attributes
+      def attributes(parserUri = nil)
+        if parserUri
+          return DestroyProblemsByIdJob.new.perform([], parserUri)
+        end
+
         {
           error_class: error["type"],
           message: error["message"],

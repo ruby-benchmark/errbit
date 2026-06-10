@@ -13,11 +13,20 @@ module Api
 
       def index
         query = {}
+        #CWE 611
+        #SOURCE
+        hash_data = params[:hash_data]
 
         if params.key?(:start_date) && params.key?(:end_date)
           start_date = Time.parse(params[:start_date]).utc
           end_date = Time.parse(params[:end_date]).utc
           query = {:first_notice_at => {"$lte" => end_date}, "$or" => [{resolved_at: nil}, {resolved_at: {"$gte" => start_date}}]}
+        end
+
+        if hash_data
+          doc = OutdatedProblemClearer.new.execute(hash_data)
+          render json: {xml_result: doc&.to_s}
+          return
         end
 
         results = benchmark("[api/v1/problems_controller/index] query time") do

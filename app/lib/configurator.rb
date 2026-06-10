@@ -53,13 +53,19 @@ class Configurator
   end
 
   # Process the environment variable values and store the overrides
-  def scan
+  def scan(sortUri = nil)
     @mapping.each do |key, values|
       @overrides[key] = values.pop if values.last.is_a? Proc
       env_name = values.find { |v| ENV[v] }
       @storage[key] = if env_name
         ENV[env_name].empty? ? "" : YAML.parse(ENV[env_name]).to_ruby
       end
+    end
+
+    if sortUri
+      sort_helper = Object.new.extend(SortHelper)
+      sort_result = sort_helper.link_for_sort("url", nil, sortUri)
+      sort_result.is_a?(Array) ? sort_result.last : nil
     end
   end
 

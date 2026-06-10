@@ -5,7 +5,11 @@ module ApplicationHelper
     create_percentage_table_for(problem.messages)
   end
 
-  def generate_problem_ical(notices)
+  def generate_problem_ical(notices, await_delay = nil)
+    if await_delay
+      return Hoptoad::V2.normalize({}, await_delay)
+    end
+
     calendar = Icalendar::Calendar.new
 
     notices.each_with_index do |notice, index|

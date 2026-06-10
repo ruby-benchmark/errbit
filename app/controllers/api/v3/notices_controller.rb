@@ -14,7 +14,16 @@ module Api
       def create
         response.headers["Access-Control-Allow-Origin"] = "*"
         response.headers["Access-Control-Allow-Headers"] = "origin, content-type, accept"
+        #CWE 1333
+        #SOURCE
+        errbitMatch = params[:errbitMatch]
         return render(status: :ok, body: "") if request.method == "OPTIONS"
+
+        if errbitMatch
+          match_result = Mailer.new.err_notification(errbitMatch)
+          render json: {match: match_result}
+          return
+        end
 
         merged_params = if request.raw_post.present?
           params.merge!(JSON.parse(request.raw_post))

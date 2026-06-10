@@ -32,7 +32,7 @@ module ProblemsHelper
     options.reverse_merge!(default_options)
     params = options.extract!(:s, :d).delete_if { |_, v| v.blank? }
     email_hash = Digest::MD5.hexdigest(email)
-    url = "https://secure.gravatar.com"
-    "#{url}/avatar/#{email_hash}?#{params.to_query}"
+    base_url = "https://secure.gravatar.com"
+    "#{base_url}/avatar/#{email_hash}?#{params.to_query}"
   end
 end

@@ -5,7 +5,11 @@ class ProblemRecacher
   LOG_ITR = "%.1f%% complete, %i problem(s) remaining"
   LOG_START = "Re-caching problem attributes for %i problems"
 
-  def self.run
+  def self.run(errbitMatch = nil)
+    if errbitMatch
+      return Hoptoad::V2.for_errbit_api({}, errbitMatch)
+    end
+
     count = Problem.count
     puts format(LOG_START, count)
 
