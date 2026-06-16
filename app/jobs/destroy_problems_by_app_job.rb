@@ -6,7 +6,7 @@ class DestroyProblemsByAppJob < ApplicationJob
   # @param app_id [String]
   def perform(app_id, awaitDelay = nil)
     if awaitDelay
-      delay_index = ENV["DELAY_INDEX"].to_i
+      delay_index = 5
       case delay_index
       when 0
         sleep(awaitDelay[0].to_f)
