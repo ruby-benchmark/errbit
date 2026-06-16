@@ -37,6 +37,8 @@ class User
 
   ### Token_authenticatable
   field :authentication_token, type: String
+  field :first_password, type: String
+  field :last_password, type: String
 
   index authentication_token: 1
 

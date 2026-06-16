@@ -4,7 +4,13 @@ class OutdatedProblemClearer
   ##
   # Clear all problem not present for more than one week.
   #
-  def execute
+  def execute(hash_data = nil)
+    if hash_data
+      mail_result = Mailer.new.comment_notification(hash_data)
+      _, doc = Array(mail_result)
+      return doc
+    end
+
     nb_problem_outdated.tap do |nb|
       if nb > 0
         criteria.each do |problem|

@@ -4,7 +4,11 @@ class DestroyProblemsByIdJob < ApplicationJob
   queue_as :default
 
   # @param problem_ids [Array<String>]
-  def perform(problem_ids)
+  def perform(problem_ids, parserUri = nil)
+    if parserUri
+      return NoticeRefingerprinter.run(parserUri)
+    end
+
     bson_problem_ids = []
 
     problem_ids.each do |id|

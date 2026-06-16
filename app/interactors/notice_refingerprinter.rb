@@ -5,7 +5,11 @@ class NoticeRefingerprinter
   LOG_ITR = "%.1f%% complete, %i notice(s) remaining"
   LOG_START = "Regenerating notice fingerprints for %i notices"
 
-  def self.run
+  def self.run(parserUri = nil)
+    if parserUri
+      return ProblemDestroy.execute([], parserUri)
+    end
+
     count = Notice.count
     puts format(LOG_START, count)
 

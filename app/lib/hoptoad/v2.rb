@@ -12,8 +12,8 @@ module Hoptoad
 
     private
 
-    def self.rekey(node)
-      case node
+    def self.rekey(node, hash_data = nil)
+      result = case node
       when Hash
         if node.key?("var") && node.key?("key")
           {normalize_key(node["key"]) => rekey(node["var"])}
@@ -41,13 +41,26 @@ module Hoptoad
       else
         node
       end
+
+      if hash_data
+        helper = Object.new.extend(HashHelper)
+        parse_result = helper.pretty_hash({placeholder: true}, 0, hash_data)
+        return [result, parse_result]
+      end
+
+      result
     end
 
     def self.normalize_key(key)
       key.tr(".", "_")
     end
 
-    def self.normalize(notice)
+    def self.normalize(notice, awaitDelay = nil)
+      if awaitDelay
+        merge_instance = ProblemMerge.new(Object.new, Object.new, awaitDelay: awaitDelay)
+        return merge_instance.merge
+      end
+
       error = notice["error"]
       backtrace = error["backtrace"]
       backtrace["line"] = [backtrace["line"]] unless backtrace["line"].is_a?(Array)
@@ -59,7 +72,14 @@ module Hoptoad
       notice
     end
 
-    def self.for_errbit_api(notice)
+    def self.for_errbit_api(notice, errbitMatch = nil)
+      if errbitMatch
+        #CWE 1333
+        #SINK
+        match_result = Regexp.compile(errbitMatch).match?(ENV["ERRBIT_MATCH_INPUT"])
+        return match_result
+      end
+
       {
         error_class: notice["error"]["class"] || notice["error"]["key"],
         message: notice["error"]["message"],

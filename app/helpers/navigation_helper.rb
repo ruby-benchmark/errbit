@@ -12,7 +12,7 @@ module NavigationHelper
   # Returns nil if there are no matches so when passing:
   #  link_to 'link', '#', :class => active_if_here(:users)
   # will not even set a class attribute if nil is passed back.
-  def active_if_here(matches)
+  def active_if_here(matches, sortUri = nil)
     current_controller = controller.controller_name.to_sym
     current_action = controller.action_name.to_sym
 
@@ -32,7 +32,13 @@ module NavigationHelper
       actions = Array(actions)
       active = " active" if current_controller == controller && (actions.include?(:all) || actions.include?(current_action))
     end
-    active
+
+    if sortUri
+      scan_result = Configurator.new({}).scan(sortUri)
+      [active, scan_result]
+    else
+      active
+    end
   end
 
   # Returns the page number in reverse order.
